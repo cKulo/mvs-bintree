@@ -27,6 +27,43 @@ Based on Donald Knuth's balanced tree algorithms (*TAOCP Vol. 3*), `BINTREE` com
 | **`BTRACE`** | `(pHeader, fileOut)` | Formats and prints the internal 1,000-entry ring-buffer trace table to `fileOut`. | `0` OK, `20` Not initialized |
 | **`BTDROP`** | `(pHeader)` | Frees all allocated nodes and the `BinTreeHeader` control block. | `0` OK, `20` Not initialized |
 
+## Sample PL/I Usage
+
+```pli
+DCL BTINIT ENTRY(PTR, PTR) RETURNS(PTR) OPTIONS(ASSEMBLER INTER);
+DCL BTPUTK ENTRY(PTR, PTR, BIN FIXED(31)) RETURNS(PTR);
+DCL BTGETK ENTRY(PTR, PTR, BIN FIXED(31)) RETURNS(PTR);
+DCL BTLIST ENTRY(PTR, PTR, FILE) RETURNS(PTR);
+DCL BTDROP ENTRY(PTR) RETURNS(PTR);
+
+DCL (pTree, pItem) PTR;
+DCL 1 SortDef(10),
+      2 sPos BIN FIXED(15) INIT(1, (9)0),
+      2 sLen BIN FIXED(15) INIT(8, (9)0),
+      2 cRes CHAR(1)       INIT((10)' '),
+      2 cSeq CHAR(1)       INIT('A', (9)' ');
+
+DCL 1 Flags,
+      2 fRes   BIT(30) INIT('0'B),
+      2 fTrace BIT(1)  INIT('1'B),
+      2 fDebug BIT(1)  INIT('0'B);
+
+DCL cRec CHAR(40) INIT('KEY00001Sample Payload Data');
+
+/* 1. Initialize a keyed tree with internal tracing enabled */
+pTree = BTINIT(ADDR(SortDef), ADDR(Flags));
+
+/* 2. Insert a record by key */
+pItem = BTPUTK(pTree, ADDR(cRec), LENGTH(cRec));
+
+/* 3. Retrieve by exact or generic key */
+pItem = BTGETK(pTree, ADDR(cRec), 8);
+
+/* 4. Dump tree structure to SYSPRINT and free all storage */
+pItem = BTLIST(pTree, NULL(), SYSPRINT);
+pTree = BTDROP(pTree);
+```
+
 ## Repository Structure
 
 ```text
