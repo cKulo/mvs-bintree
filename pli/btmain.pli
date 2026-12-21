@@ -1,0 +1,103 @@
+ btmain: procedure options(main);                                       00010000
+                                                                        00020000
+ default range (f) bit value(bit(1));                                   00030000
+ default range (c) char;                                                00040000
+ default range (i:j) bin fixed value(bin fixed(31));                    00050000
+ default range (l) bin fixed value(bin fixed(31));                      00060000
+ default range (p) ptr;                                                 00070000
+ default range (s) bin fixed value(bin fixed(15));                      00080000
+                                                                        00090000
+ %include BINTREE0;                                                     00100041
+                                                                        00110034
+ dcl cS char(32767);                                                    00120022
+                                                                        00130002
+ on error snap begin;                                                   00140015
+    on error system;                                                    00150000
+    put skip(5) edit(' An error has occurred !!')(a);                   00160000
+    call PLIDUMP ('TFCHB');                                             00170000
+    end;                                                                00180000
+                                                                        00190007
+ on endfile(sysin) begin;                                               00200007
+    fEof = '1'b;                                                        00210007
+    end;                                                                00220007
+                                                                        00230000
+ fEof = '0'b;                                                           00240007
+                                                                        00250025
+ SortFields = '';                                                       00260025
+ get data(SortFields, cC, cS, sL, lP) copy(sysprint);                   00270026
+ pBinTreeHeader = BTINIT (addr(SortFields),null());                     00280042
+ if pliretv() > 0 then do;                                              00290027
+    put skip edit('BTINIT failed, RC=', pliretv())(a,p'zzz9');          00300027
+    put skip data(SortFields);                                          00310026
+    return;                                                             00320026
+    end;                                                                00330026
+                                                                        00340025
+ do while (^fEof);                                                      00350007
+    select (cC);                                                        00360007
+       when ('I') do;                                                   00370007
+          do i = 1 to min(length(cS),sL);                               00380020
+             substr(cS,i,1) = substr(cS,1,1);                           00390020
+             end;                                                       00400020
+          pVoid =  BTPUTP (pBinTreeHeader,                              00410016
+                           addr(cS),                                    00420042
+                           bin(sL,31),                                  00430042
+                           lP);                                         00440016
+          put skip edit('Insert By Pos completed, RC= ',pliretv())      00450028
+                       (a,p'zz99');                                     00460028
+          end;                                                          00470007
+       when ('K') do;                                                   00480025
+          do i = 1 to min(length(cS),sL);                               00490025
+             substr(cS,i,1) = substr(cS,1,1);                           00500025
+             end;                                                       00510025
+          pVoid =  BTPUTK (pBinTreeHeader,                              00520025
+                           addr(cS),                                    00530042
+                           bin(sL,31));                                 00540042
+          put skip edit('Insert By Key completed, RC= ',pliretv())      00550028
+                       (a,p'zz99');                                     00560028
+          end;                                                          00570025
+       when ('G') do;                                                   00580031
+          do i = 1 to min(length(cS),sL);                               00590037
+             substr(cS,i,1) = substr(cS,1,1);                           00600037
+             end;                                                       00610037
+          put skip(5) edit('----------- Tree search by Key')(a);        00620031
+          pVoid = BTLIST (pBinTreeHeader,                               00630036
+                          BTGETK (pBinTreeHeader, addr(cS), bin(sL,31)),00640042
+                          sysprint);                                    00650031
+          end;                                                          00660031
+       when ('N') do;                                                   00670045
+          put skip(5) edit('----------- Tree search by Position')(a);   00680044
+          pItem = BTLIST (pBinTreeHeader,                               00690045
+                          BTGETP (pBinTreeHeader, lP),                  00700045
+                          sysprint);                                    00710045
+          end;                                                          00720007
+       when ('S') do;                                                   00730045
+          put skip(5) edit('----------- Tree search by Position')(a);   00740045
+          do lP = 1 by 1 until (pItem = null());                        00750045
+             pItem = BTLIST (pBinTreeHeader,                            00760045
+                             BTGETP (pBinTreeHeader, lP),               00770045
+                             sysprint);                                 00780045
+             end;                                                       00790045
+          end;                                                          00800045
+       when ('T') do;                                                   00810007
+          put skip(5) edit('----------- Balanced Tree')(a);             00820007
+          pVoid = BTLIST (pBinTreeHeader,                               00830024
+                          null(),                                       00840024
+                          sysprint);                                    00850024
+          end;                                                          00860007
+       when ('D') do;                                                   00870007
+          pVoid = BTDLET (pBinTreeHeader,                               00880016
+                          BTGETP (pBinTreeHeader, lP));                 00890016
+          put skip edit('Delete completed, RC= ',pliretv())             00900028
+                       (a,p'zz99');                                     00910028
+          end;                                                          00920007
+       when ('P') do;                                                   00930044
+          pVoid = BTDROP (pBinTreeHeader);                              00940033
+          put skip edit('Drop completed, RC= ',pliretv())               00950033
+                       (a,p'zz99');                                     00960033
+          end;                                                          00970033
+       otherwise;                                                       00980007
+       end;                                                             00990007
+    get data(cC, cS, sL, lP) copy(sysprint);                            01000026
+    end;                                                                01010007
+                                                                        01020000
+ end btmain;                                                            01030000

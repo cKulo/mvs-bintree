@@ -1,0 +1,99 @@
+ dcl pBinTreeHeader ptr,                                                00010000
+     1 BinTreeHeader based(pBinTreeHeader),                             00020000
+       2 cBinTreeHeader char(4),                                        00030000
+       2 pRoot ptr,                                                     00040000
+       2 pFirstItem ptr,                                                00050000
+       2 pLastItem ptr,                                                 00060000
+       2 lItems bin fixed(31),                                          00070000
+       2 lPosition bin fixed(31),                                       00080000
+       2 sHeigth bin fixed(15),                                         00090000
+       2 Flags,                                                         00100000
+         3 fDebug bit(1),                                               00110000
+         3 fOrderByKey bit(1),                                          00120000
+         3 fOrderByPos bit(1),                                          00130000
+         3 fTrace bit(1),                                               00140000
+         3 fReserved(4) bit(1),                                         00150000
+       2 Reserved,                                                      00160000
+         3 fReserved(8) bit(1),                                         00170000
+       2 fileBtrace file variable,                                      00180000
+       2 pTraceTable ptr,                                               00190000
+       2 sKeyLength bin fixed(15),                                      00200000
+       2 sKeyFields bin fixed(15),                                      00210000
+       2 SortFields(10),                                                00220000
+         3 sPosition bin fixed(15),                                     00230000
+         3 sLength bin fixed(15),                                       00240000
+         3 cReserved char(1),                                           00250000
+         3 cSequence char(1);                                           00260000
+                                                                        00270000
+ dcl pBinTreeItem,                                                      00280000
+     1 BinTreeItem based(pBinTreeItem),                                 00290000
+       2 cBinTreeItem char(4),                                          00300000
+       2 pNext ptr,                                                     00310000
+       2 pPrev ptr,                                                     00320000
+       2 pUp ptr,                                                       00330000
+       2 pLlink ptr,                                                    00340000
+       2 pRlink ptr,                                                    00350000
+       2 sBalance bin fixed(15),                                        00360000
+       2 sRank bin fixed(15),                                           00370000
+       2 sLinkage bin fixed(15),                                        00380000
+       2 sDataLength bin fixed(15),                                     00390000
+       2 cData char(sNewLength refer(BinTreeItem.sDataLength));         00400000
+ dcl sNewLength bin fixed(15);                                          00410000
+                                                                        00420000
+ dcl 1 SortFields(10),                                                  00430000
+       2 sPosition bin fixed(15),                                       00440000
+       2 sLength bin fixed(15),                                         00450000
+       2 cReserved char(1),                                             00460000
+       2 cSequence char(1);                                             00470000
+                                                                        00480003
+ dcl 1 ParmFlags,                                                       00490003
+       2 fReserved bit(30),                                             00500003
+       2 fParmTrace bit(1) init('0'b),                                  00510003
+       2 fParmDebug bit(1) init('0'b);                                  00520003
+                                                                        00530003
+                                                                        00540000
+ dcl BTINIT external entry (ptr,            /* addr(Sortfields)       */00550003
+                            ptr)            /* addr(Parmflags)        */00560003
+                   returns (ptr);           /* pBinTreeHeader         */00570003
+                                                                        00580003
+ dcl BTRACE external entry (ptr,            /* pBinTreeHeader         */00590003
+                            file)           /* file print external    */00600003
+                   returns (ptr);           /* null()                 */00610003
+                                                                        00620003
+ dcl BTDROP external entry (ptr)            /* pBinTreeHeader         */00630003
+                   returns (ptr);           /* null()                 */00640003
+                                                                        00650003
+ dcl BTPUTP external entry (ptr,            /* pBinTreeHeader         */00660003
+                            ptr,            /* addr(Data)             */00670003
+                            bin fixed(31),  /* length(Data)           */00680003
+                            bin fixed(31))  /* Position in BinTree    */00690003
+                   returns (ptr);           /* addr(BinTreeItem)      */00700003
+                                                                        00710003
+ dcl BTGETP external entry (ptr,            /* pBinTreeHeader         */00720003
+                            bin fixed(31))  /* Position in BinTree    */00730003
+                   returns (ptr);           /* addr(BinTreeItem)      */00740003
+                                                                        00750003
+ dcl BTPUTK external entry (ptr,            /* pBinTreeHeader         */00760003
+                            ptr,            /* addr(Data)             */00770003
+                            bin fixed(31))  /* length(Data)           */00780003
+                   returns (ptr);           /* addr(BinTreeItem)      */00790003
+                                                                        00800003
+ dcl BTGETK external entry (ptr,            /* pBinTreeHeader         */00810003
+                            ptr,            /* addr(Key)              */00820003
+                            bin fixed(31))  /* length(Key)            */00830003
+                   returns (ptr);           /* addr(BinTreeItem)      */00840003
+                                                                        00850003
+ dcl BTDLET external entry (ptr,            /* pBinTreeHeader         */00860003
+                            ptr)            /* addr(BinTreeItem)      */00870003
+                   returns (ptr);           /* null()                 */00880003
+                                                                        00890003
+ dcl BTLIST external entry (ptr,            /* pBinTreeHeader         */00900003
+                            ptr,            /* addr(BinTreeItem)      */00910003
+                            file)           /* file external print    */00920003
+                   returns (ptr);           /* addr(BinTreeItem)      */00930003
+                                                                        00940000
+ fetch BTINIT, BTDROP,                                                  00950004
+       BTPUTP, BTGETP,                                                  00960000
+       BTPUTK, BTGETK,                                                  00970000
+       BTDLET,                                                          00980000
+       BTRACE, BTLIST;                                                  00990004
